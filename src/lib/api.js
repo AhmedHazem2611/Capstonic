@@ -9,8 +9,11 @@ export const api = axios.create({
 
 // Mock API interceptor to append .html for static hosting support (like Vercel)
 api.interceptors.request.use(config => {
-  if (config.url && !config.url.endsWith('.html')) {
-    config.url = config.url + '.html';
+  if (config.url) {
+    const [path, query] = config.url.split('?');
+    if (!path.endsWith('.html')) {
+      config.url = path + '.html' + (query ? '?' + query : '');
+    }
   }
   return config;
 });
