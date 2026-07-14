@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   House, Users, FolderOpen, GitPullRequest, ClipboardText, Flag,
-  Calendar, ChartLineUp, FileText, Bell, Files, Gear, Sun, Moon, MagnifyingGlass, Megaphone, UserCircle
+  Calendar, ChartLineUp, FileText, Bell, Files, Gear, Sun, Moon, MagnifyingGlass, Megaphone, UserCircle, List, X
 } from "@phosphor-icons/react";
 import { useTheme } from "@/lib/theme";
 import { LOGO_URL } from "@/lib/api";
@@ -37,10 +37,32 @@ export default function Layout({ children }) {
   const [logoMarginY, setLogoMarginY] = useState(-62);
   const [logoOffsetX, setLogoOffsetX] = useState(0);
   const [logoOffsetY, setLogoOffsetY] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground" data-testid="app-shell">
-      <aside className="hidden lg:flex w-[260px] shrink-0 flex-col border-r border-border sticky top-0 h-screen">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-background text-foreground" data-testid="app-shell">
+      
+      {/* Mobile Topbar */}
+      <div className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-background sticky top-0 z-40">
+        <img src="/Capstonic logo 1.png" alt="Capstonic Logo" className="h-8 object-contain" style={{ filter: 'brightness(1.2)' }} />
+        <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
+          <List size={24} />
+        </Button>
+      </div>
+
+      {/* Mobile Overlay */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
+      )}
+
+      <aside className={`w-[260px] shrink-0 flex-col border-r border-border bg-background h-[100dvh]
+        ${mobileMenuOpen ? "fixed inset-y-0 left-0 z-50 flex shadow-2xl" : "hidden lg:flex lg:sticky lg:top-0"}
+      `}>
+        {mobileMenuOpen && (
+          <Button variant="ghost" size="icon" className="absolute top-2 right-2 lg:hidden z-50 hover:bg-white/10" onClick={() => setMobileMenuOpen(false)}>
+            <X size={20} />
+          </Button>
+        )}
         <div 
           className="flex items-center justify-center relative pointer-events-none"
           style={{ 
@@ -68,6 +90,7 @@ export default function Layout({ children }) {
               key={to}
               to={to}
               end={end}
+              onClick={() => setMobileMenuOpen(false)}
               data-testid={`nav-${label.toLowerCase()}`}
               className={({ isActive }) =>
                 `group flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors
