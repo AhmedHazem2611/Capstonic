@@ -7,6 +7,14 @@ export const api = axios.create({
     baseURL: API
 });
 
+// Mock API interceptor to append .html for static hosting support (like Vercel)
+api.interceptors.request.use(config => {
+  if (config.url && !config.url.endsWith('.html')) {
+    config.url = config.url + '.html';
+  }
+  return config;
+});
+
 // Mock API interceptor to filter data on the client side since the server is static HTML JSON.
 api.interceptors.response.use(response => {
   if (Array.isArray(response.data) && response.config.params) {
